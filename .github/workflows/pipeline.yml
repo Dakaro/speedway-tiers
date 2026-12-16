@@ -1,0 +1,49 @@
+name: Update Speedway Stats
+
+on:
+  schedule:
+    # Mondays at 06:00 UTC (07:00 CET / 08:00 CEST)
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-stats-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  update-stats:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Run unit tests
+        run: go test -race -v ./...
+
+      - name: Run ranking pipeline
+        run: go run ./cmd/pipeline
+
+      - name: Commit changes to data/*.csv if modified
+        run: |
+          git add -- 'data/*.csv'
+
+          if git diff --cached --quiet; then
+            echo "No changes in data/*.csv — skipping commit."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git commit -m "chore(data): update classification and ranking scores"
+          git push
