@@ -1,20 +1,22 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"os"
-	"path/filepath"
 	"time"
 
+	"github.com/Dakaro/speedway-tiers/internal/domain"
 	"github.com/Dakaro/speedway-tiers/internal/ingestion"
+	"github.com/Dakaro/speedway-tiers/internal/storage"
 )
 
 const (
 	targetURL      = "https://ekstraliga.pl/se/lista-klasyfikacyjna/pgee/2026"
+	outputCSVPath  = "data/pgee_2026_classification.csv"
 	requestTimeout = 15 * time.Second
-	maxResponseSz  = 10 * 1024 * 1024 // 10 MB
-	outFilePath    = "tmp/sample.html"
+	maxResponseSz  = 10 * 1024 * 1024
 )
 
 func main() {
@@ -36,17 +38,23 @@ func run() error {
 
 	body, err := fetcher.Fetch(ctx, targetURL)
 	if err != nil {
-		return fmt.Errorf("fetch page: %w", err)
+		return fmt.Errorf("fetch classification page: %w", err)
 	}
 
-	if err := os.MkdirAll(filepath.Dir(outFilePath), 0o755); err != nil {
-		return fmt.Errorf("create output dir: %w", err)
+	rawRiders, err := ingestion.ParseClassification(bytes.NewReader(body))
+	if err != nil {
+		return fmt.Errorf("parse classification: %w", err)
 	}
 
-	if err := os.WriteFile(outFilePath, body, 0o644); err != nil {
-		return fmt.Errorf("write sample file: %w", err)
+	ranked, err := domain.RankRiders(rawRiders, domain.DefaultWeights())
+	if err != nil {
+		return fmt.Errorf("rank riders: %w", err)
 	}
 
-	fmt.Printf("fetched %d bytes -> %s\n", len(body), outFilePath)
+	if err := storage.WriteRankedCSV(outputCSVPath, ranked); err != nil {
+		return fmt.Errorf("write ranking csv: %w", err)
+	}
+
+	fmt.Printf("saved %d ranked riders -> %s\n", len(ranked), outputCSVPath)
 	return nil
 }
