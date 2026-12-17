@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Speedway Tiers — Ranking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=IBM+Plex+Sans:wght@400;600;700&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0c0f14;
+      --panel: #151a22;
+      --panel-hover: #1e2633;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #dfb968;
+      --border: #252f3f;
+      --slant-cut: polygon(14px 0%, 100% 0%, 100% 100%, 0% 100%);
+
+      --font-display: "Chakra Petch", sans-serif;
+      --font-body: "IBM Plex Sans", sans-serif;
+      --font-mono: "JetBrains Mono", monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 1.5rem 1rem 3rem;
+      font-family: var(--font-body);
+      background:
+        radial-gradient(circle at 15% 0%, rgba(223, 185, 104, 0.06), transparent 42%),
+        var(--bg);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .note {
+      background: var(--panel);
+      border-left: 3px solid var(--accent);
+      border-radius: 3px 8px 8px 3px;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1.15rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .note-title {
+      font-family: var(--font-display);
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.2rem;
+    }
+
+    .note p {
+      margin: 0.15rem 0;
+      font-size: 0.86rem;
+      line-height: 1.4;
+      color: var(--text);
+    }
+
+    .status {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 0.35rem;
+    }
+
+    .ranking-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.32rem;
+    }
+
+    /* Tier 1: Brushed Champagne / Quiet Elite */
+    .tier-1 {
+      --tier-color: #dfb968;
+      --tier-text: #f4efe6;
+      --tier-muted: #b8ab8e;
+      --tier-stat: #e6dec8;
+      --tier-frame: linear-gradient(90deg, #dfb968 0%, rgba(223, 185, 104, 0.42) 34%, #2b3240 100%);
+      --tier-soft: rgba(223, 185, 104, 0.14);
+      --tier-bg: linear-gradient(90deg, rgba(223, 185, 104, 0.11) 0%, #191d26 42%, #151921 100%);
+    }
+
+    /* Tier 2: Chłodny Teal / Morski */
+    .tier-2 {
+      --tier-color: #2dd4bf;
+      --tier-text: #f0fdfa;
+      --tier-muted: var(--muted);
+      --tier-stat: #f0fdfa;
+      --tier-frame: linear-gradient(90deg, #2dd4bf 0%, rgba(45, 212, 191, 0.35) 28%, #242e3e 100%);
+      --tier-soft: rgba(45, 212, 191, 0.14);
+      --tier-bg: linear-gradient(90deg, rgba(45, 212, 191, 0.11) 0%, #151a22 38%);
+    }
+
+    /* Tier 3: Stalowy Błękit */
+    .tier-3 {
+      --tier-color: #60a5fa;
+      --tier-text: #eff6ff;
+      --tier-muted: var(--muted);
+      --tier-stat: #eff6ff;
+      --tier-frame: linear-gradient(90deg, #60a5fa 0%, rgba(96, 165, 250, 0.3) 26%, #232c3b 100%);
+      --tier-soft: rgba(96, 165, 250, 0.14);
+      --tier-bg: linear-gradient(90deg, rgba(96, 165, 250, 0.09) 0%, #151a22 36%);
+    }
+
+    /* Tier 4: Grafit / Neutralny */
+    .tier-4 {
+      --tier-color: #64748b;
+      --tier-text: #cbd5e1;
+      --tier-muted: var(--muted);
+      --tier-stat: #cbd5e1;
+      --tier-frame: linear-gradient(90deg, #64748b 0%, #242c38 45%, #1d2430 100%);
+      --tier-soft: rgba(100, 116, 139, 0.16);
+      --tier-bg: linear-gradient(90deg, rgba(100, 116, 139, 0.08) 0%, #13171f 34%);
+    }
+
+    .rider-frame {
+      background: var(--tier-frame, var(--border));
+      padding: 1.5px;
+      clip-path: var(--slant-cut);
+      transform-origin: center center;
+      transition:
+        transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+        filter 180ms ease;
+    }
+
+    .rider-frame:hover {
+      transform: translateX(4px);
+      filter: brightness(1.08) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.45));
+      z-index: 2;
+    }
+
+    .rider-row {
+      display: grid;
+      grid-template-columns: 2.6rem minmax(0, 1fr) repeat(3, 4.3rem) 5.2rem;
+      align-items: center;
+      gap: 0.65rem;
+      background: var(--tier-bg, var(--panel));
+      padding: 0.36rem 0.85rem 0.36rem 1.35rem;
+      clip-path: var(--slant-cut);
+    }
+
+    .pos {
+      font-family: var(--font-mono);
+      font-weight: 800;
+      color: #ffffff;
+      font-size: 0.86rem;
+    }
+
+    .name {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.12rem;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--tier-text, var(--text));
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      font-family: var(--font-body);
+      font-size: 0.58rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--tier-muted, var(--muted));
+    }
+
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--tier-stat, var(--text));
+      margin-top: 1px;
+    }
+
+    .score-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      line-height: 1.1;
+      background: var(--tier-soft);
+      padding: 0.22rem 0.5rem;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .tier-1 .score-box {
+      border-color: rgba(223, 185, 104, 0.28);
+    }
+
+    .score-box .stat-label {
+      color: var(--tier-color, var(--muted));
+      opacity: 0.9;
+    }
+
+    .score-val {
+      font-family: var(--font-mono);
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--tier-color, var(--accent));
+      margin-top: 1px;
+    }
+
+    @media (max-width: 720px) {
+      .rider-row {
+        grid-template-columns: 2.2rem minmax(0, 1fr) auto;
+        gap: 0.5rem;
+        padding: 0.38rem 0.7rem 0.38rem 1.2rem;
+      }
+
+      .stat {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="note" aria-label="Ranking note">
+      <div class="note-title">Note</div>
+      <p>
+        Ranking uses the Max-Ratio model (weights: 50% average, 30% points, 20% starts)
+        with no minimum starts threshold. Row colors reflect 4 natural-break clusters based on Score.
+      </p>
+      <div class="status" id="status">Loading ranking data...</div>
+    </section>
+
+    <section class="ranking-list" id="ranking-list" aria-label="Rider ranking list"></section>
+  </main>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
