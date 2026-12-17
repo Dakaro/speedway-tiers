@@ -1,4 +1,4 @@
-const CSV_PATH = "../data/pgee_2026_classification.csv";
+const CSV_PATH = "./data/pgee_2026_classification.csv";
 const NUM_TIERS = 4;
 
 function parseCSV(text) {
