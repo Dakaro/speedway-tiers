@@ -15,6 +15,7 @@ import (
 const (
 	targetURL      = "https://ekstraliga.pl/se/lista-klasyfikacyjna/pgee/2026"
 	outputCSVPath  = "data/pgee_2026_classification.csv"
+	siteDirPath    = "docs"
 	requestTimeout = 15 * time.Second
 	maxResponseSz  = 10 * 1024 * 1024
 )
@@ -27,6 +28,10 @@ func main() {
 }
 
 func run() error {
+	if _, err := os.Stat(siteDirPath); err != nil {
+		return fmt.Errorf("check frontend directory %q: %w", siteDirPath, err)
+	}
+
 	ctx, cancel := context.WithTimeout(context.Background(), requestTimeout)
 	defer cancel()
 
@@ -55,6 +60,6 @@ func run() error {
 		return fmt.Errorf("write ranking csv: %w", err)
 	}
 
-	fmt.Printf("saved %d ranked riders -> %s\n", len(ranked), outputCSVPath)
+	fmt.Printf("saved %d ranked riders -> %s (site dir: %s)\n", len(ranked), outputCSVPath, siteDirPath)
 	return nil
 }

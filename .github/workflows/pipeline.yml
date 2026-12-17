@@ -1,21 +1,26 @@
-name: Update Speedway Stats
+name: Update Speedway Stats and Pages
 
 on:
   schedule:
-    # Mondays at 06:00 UTC (07:00 CET / 08:00 CEST)
+    # Every Monday at 06:00 UTC (07:00 CET / 08:00 CEST)
     - cron: "0 6 * * 1"
   workflow_dispatch:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
-  group: update-stats-${{ github.ref }}
+  group: speedway-tiers-pipeline
   cancel-in-progress: false
 
 jobs:
-  update-stats:
+  build-and-publish:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
       - name: Checkout repository
@@ -33,7 +38,7 @@ jobs:
       - name: Run ranking pipeline
         run: go run ./cmd/pipeline
 
-      - name: Commit changes to data/*.csv if modified
+      - name: Commit updated CSV files if changed
         run: |
           git add -- 'data/*.csv'
 
@@ -47,3 +52,22 @@ jobs:
 
           git commit -m "chore(data): update classification and ranking scores"
           git push
+
+      - name: Assemble static site bundle
+        run: |
+          rm -rf _site
+          mkdir -p _site/docs _site/data
+          cp -R docs/. _site/docs/
+          cp -R data/. _site/data/
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: "_site"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
