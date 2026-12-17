@@ -36,10 +36,10 @@ jobs:
 
       - name: Commit updated CSV files if changed
         run: |
-          git add -- 'data/*.csv'
+          git add -- 'docs/data/*.csv'
 
           if git diff --cached --quiet; then
-            echo "No changes in data/*.csv — skipping commit."
+            echo "No changes in docs/data/*.csv — skipping commit."
             exit 0
           fi
 
@@ -52,9 +52,8 @@ jobs:
       - name: Assemble static site bundle at root
         run: |
           rm -rf _site
-          mkdir -p _site/data
+          mkdir -p _site
           cp -R docs/. _site/
-          cp -R data/. _site/data/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
